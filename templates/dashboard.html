@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+</head>
+<body>
+    {% include "_nav.html" %}
+
+    <main class="container">
+        <div class="card">
+            <h1>Dashboard</h1>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <p class="stat-label">Total Predictions</p>
+                    <p class="stat-value">{{ stats.total_predictions }}</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Average Predicted Price</p>
+                    <p class="stat-value">₹ {{ "{:,.0f}".format(stats.average_price) }}</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Highest Predicted Price</p>
+                    <p class="stat-value">₹ {{ "{:,.0f}".format(stats.highest_price) }}</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Lowest Predicted Price</p>
+                    <p class="stat-value">₹ {{ "{:,.0f}".format(stats.lowest_price) }}</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Most Searched Location</p>
+                    <p class="stat-value">{{ stats.most_searched_location or "—" }}</p>
+                </div>
+            </div>
+
+            {% if stats.location_counts %}
+            <div class="chart-wrapper">
+                <canvas id="locationChart"></canvas>
+            </div>
+            {% else %}
+            <p class="empty-state">No data yet — make some predictions first.</p>
+            {% endif %}
+        </div>
+    </main>
+
+    <script>
+        const locationData = {{ stats.location_counts | tojson }};
+        if (locationData.length > 0) {
+            const ctx = document.getElementById('locationChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: locationData.map(d => d.location),
+                    datasets: [{
+                        label: 'Predictions by Location',
+                        data: locationData.map(d => d.cnt),
+                        backgroundColor: '#4f7cff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

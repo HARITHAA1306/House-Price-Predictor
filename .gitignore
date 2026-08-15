@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Environment variables (secrets, DB paths, config)
+.env
+
+# Database
+*.db
+*.sqlite3
+
+# Trained model artifacts (regenerate with train_model.py, don't commit large binaries)
+model/*.pkl
+
+# OS / editor junk
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log

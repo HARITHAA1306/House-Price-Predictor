@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% include "_nav.html" %}
+
+    <main class="container">
+        <div class="card">
+            <h1>Prediction History</h1>
+
+            <form class="history-controls" method="get" action="{{ url_for('history') }}">
+                <input type="text" name="location" placeholder="Search by location"
+                       value="{{ search_location }}">
+                <select name="sort">
+                    <option value="DESC" {% if sort_order == 'DESC' %}selected{% endif %}>Newest first</option>
+                    <option value="ASC" {% if sort_order == 'ASC' %}selected{% endif %}>Oldest first</option>
+                </select>
+                <button type="submit" class="btn btn-secondary">Apply</button>
+                <button type="button" id="clear-history-btn" class="btn btn-danger">Clear All</button>
+            </form>
+
+            {% if records %}
+            <div class="table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Area</th><th>Bed</th><th>Bath</th>
+                            <th>Floors</th><th>Parking</th><th>Age</th>
+                            <th>Location</th><th>Predicted Price</th><th>Date</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        {% for r in records %}
+                        <tr id="row-{{ r.id }}">
+                            <td>{{ r.id }}</td>
+                            <td>{{ r.area }}</td>
+                            <td>{{ r.bedrooms }}</td>
+                            <td>{{ r.bathrooms }}</td>
+                            <td>{{ r.floors }}</td>
+                            <td>{{ r.parking }}</td>
+                            <td>{{ r.house_age }}</td>
+                            <td>{{ r.location }}</td>
+                            <td>₹ {{ "{:,.0f}".format(r.predicted_price) }}</td>
+                            <td>{{ r.created_at }}</td>
+                            <td><button class="btn btn-danger btn-small delete-row-btn" data-id="{{ r.id }}">Delete</button></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state">No predictions yet. Go make one on the Predict page!</p>
+            {% endif %}
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
